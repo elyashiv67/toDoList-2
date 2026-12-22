@@ -3,8 +3,8 @@ const jwt = require('jsonwebtoken');
 const {checkAdmin} = require('../model/auth_M.js');
 
 function valuesToAdd(req,res,next){
-    let {name,email,userName,pass,is_admin} = req.body;
-    if(!name || !email || !userName || !pass || is_admin === undefined || is_admin === null){
+    let {name,email,userName,pass} = req.body;
+    if(!name || !email || !userName || !pass){
         return res.status(400).json({message:'all fields are required'});
     }
     next();
@@ -20,11 +20,10 @@ function valuesToLogin(req,res,next){
 
 async function encryptPass(req,res,next){
     let pass = req.body.pass
-    console.log(pass);
     let hashPass = await bcrypt.hash(pass,10)
-    console.log(hashPass);
     req.pass = hashPass;
-    req.user = {...req.body, pass:hashPass};
+    // public registration can never create an admin; admins are promoted directly in the DB
+    req.user = {...req.body, pass:hashPass, is_admin:0};
     next();
 }
 
@@ -39,7 +38,7 @@ function isLoggedIn(req,res,next){
 
         next();
     } catch (error) {
-        res.status(500).json({message:"server error"});
+        res.status(401).json({message:"please log in"});
     }
 }
 

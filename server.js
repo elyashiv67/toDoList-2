@@ -24,7 +24,8 @@ app.use(cors({
     credentials: true // Allow credentials
 }));
 
-app.use(express.static(path.join(__dirname, 'public')));
+// redirect:false so GET /categories (the API) isn't redirected to /categories/ because of the public/categories folder
+app.use(express.static(path.join(__dirname, 'public'), { redirect: false }));
 app.use(express.json());
 
 
