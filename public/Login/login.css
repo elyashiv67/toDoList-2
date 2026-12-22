@@ -147,3 +147,9 @@
                 font-size: 0.9rem;
             }
         }
+.demo-hint {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 14px;
+    color: #64748b;
+}

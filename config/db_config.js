@@ -1,7 +1,8 @@
 const mysql = require('mysql2');
 require('dotenv').config();
 
-const isCloudDB = process.env.HOST.includes('aivencloud.com');
+// Most cloud MySQL providers require SSL: set DB_SSL=true on the server.
+const isCloudDB = process.env.DB_SSL === 'true' || (process.env.HOST || '').includes('aivencloud.com');
 
 const pool = mysql.createPool({
   connectionLimit: 100,

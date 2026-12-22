@@ -7,14 +7,12 @@ async function addUserDb({name,email,userName,pass,is_admin}) {
     return result.insertId;
 }
 
+// No try/catch here on purpose: a database error must reach the controller and
+// become a 500, not look like "user name or password is incorrect".
 async function getByUserName(userName) {
-    try {
-        const sql = "SELECT * FROM users WHERE user_name = ?";
-        const [rows] = await db.query(sql, [userName]);
-        return rows[0];
-    } catch (err) {
-        console.log(err);
-    }
+    const sql = "SELECT * FROM users WHERE user_name = ?";
+    const [rows] = await db.query(sql, [userName]);
+    return rows[0];
 }
 
 async function getByEmail(email) {

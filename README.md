@@ -32,3 +32,14 @@ It serves as a foundational learning project meant to demonstrate how to connect
 - `/controller` - Houses the business logic and route handlers (e.g., `users_C.js`, `categories_C.js`).
 - `/public` - Contains the frontend client files (`Home.html`, `register.html`, `script.js`).
 - `server.js` - The main entry point for the backend server.
+
+## 🗄️ Database setup (automatic)
+
+On every start the server creates the tables if they are missing and makes sure the
+public demo account exists: **demo / demo1234** (a normal user, not an admin, with a few
+sample tasks). A brand-new empty MySQL database works without running any SQL by hand.
+
+Environment variables: `HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `SECRET_KEY`, `PORT`.
+Set `DB_SSL=true` if your cloud MySQL provider requires SSL.
+
+`GET /ping` also checks the database: `{"db":"ok"}`, or status 503 with `{"db":"down"}`.

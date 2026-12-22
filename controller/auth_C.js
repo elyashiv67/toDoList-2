@@ -18,6 +18,7 @@ async function addUser(req, res) {
         res.status(200).json({ message: "User added", user });
 
     } catch (err) {
+        console.error('❌ register failed:', err.message);
         res.status(500).json({ message: "Server error" })
     }
 }
@@ -36,6 +37,7 @@ async function login(req, res, next) {
         next();
 
     } catch (err) {
+        console.error('❌ login failed:', err.message);
         res.status(500).json({ message: "Server error" })
     }
 }

@@ -6,6 +6,7 @@ require('dotenv').config();
 const port = process.env.PORT;
 const api = process.env.HOST;
 const db = require('./config/db_config');
+const { initDb } = require('./config/init_db');
 app.use(express.json());
 app.use(cookies());
 const frontURL = [
@@ -38,10 +39,18 @@ app.use('/tasks', require('./routers/tasks_R'));
 
 //added this so when i enter my portfolio the server will wake up 
 // (its put to sleep after 30 min of inactivity (render free tier))
-app.get('/ping', (req, res) => {
-    res.status(200).json({ message: 'Server is awake!' });
+// It also runs a tiny query, so every portfolio visit keeps the database active too.
+app.get('/ping', async (req, res) => {
+    try {
+        await db.query('SELECT 1');
+        res.status(200).json({ message: 'Server is awake!', db: 'ok' });
+    } catch (err) {
+        console.error('❌ /ping database check failed:', err.message);
+        res.status(503).json({ message: 'Server is awake, but the database is down', db: 'down' });
+    }
 });
 
 
 
-app.listen(port, () => { console.log(`http://${api}:${port}`); })
+app.listen(port, () => { console.log(`http://${api}:${port}`); });
+initDb();
