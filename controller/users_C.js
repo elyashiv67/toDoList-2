@@ -22,6 +22,9 @@ async function getUser(req,res) {
 }
 
 async function deleteUser(req,res) {
+    if (req.id === req.user.id) {
+        return res.status(400).json({message:"you can't delete your own account"});
+    }
     try {
         let affectedRows = await deleteById(req.id);
         if(!affectedRows){
@@ -34,8 +37,11 @@ async function deleteUser(req,res) {
 }
 
 async function updateUser(req,res) {
+    if (req.id === req.user.id && req.changes.is_admin !== undefined && !Number(req.changes.is_admin)) {
+        return res.status(400).json({message:"you can't remove your own admin rights"});
+    }
     try {
-        let user = await patchUser(req.id,req.user);
+        let user = await patchUser(req.id,req.changes);
         if(!user){
             return res.status(404).json({message:'no user found'});
         }

@@ -7,10 +7,14 @@
 //    login pages so anyone can try the app.
 // 3. Gives the demo account a few sample categories and tasks, but only if it
 //    has no tasks yet (so visitors' changes are not overwritten on restart).
+// 4. If the ADMIN_PASS environment variable is set, makes sure the admin account
+//    "admin" exists with that password. The password lives only in the server's
+//    environment (Render -> Environment), never in this repo.
 const bcrypt = require('bcrypt');
 const db = require('./db_config');
 
 const DEMO = { name: 'Demo User', email: 'demo@todo.local', userName: 'demo', pass: 'demo1234' };
+const ADMIN = { name: 'Admin', email: 'admin@todo.local', userName: process.env.ADMIN_USER || 'admin' };
 
 const SCHEMA = [
     `CREATE TABLE IF NOT EXISTS users (
@@ -69,6 +73,21 @@ async function ensureDemoUser() {
     return rows[0].id;
 }
 
+async function ensureAdminUser() {
+    const pass = process.env.ADMIN_PASS;
+    if (!pass) return 'skipped (ADMIN_PASS not set)';
+    if (pass.length < 8) return 'skipped (ADMIN_PASS must be at least 8 characters)';
+    const hash = await bcrypt.hash(pass, 10);
+    // Resets the password and admin flag on every start, so you can never get
+    // locked out of the admin panel.
+    await db.query(
+        `INSERT INTO users (name, email, user_name, pass, is_admin) VALUES (?, ?, ?, ?, 1)
+         ON DUPLICATE KEY UPDATE pass = VALUES(pass), is_admin = 1`,
+        [ADMIN.name, ADMIN.email, ADMIN.userName, hash]
+    );
+    return `ready (user: ${ADMIN.userName})`;
+}
+
 async function ensureSampleTasks(userId) {
     const [[{ count }]] = await db.query('SELECT COUNT(*) AS count FROM tasks WHERE user_id = ?', [userId]);
     if (count > 0) return false;
@@ -89,7 +108,9 @@ async function initDb() {
         for (const sql of SCHEMA) await db.query(sql);
         const demoId = await ensureDemoUser();
         const seeded = await ensureSampleTasks(demoId);
+        const admin = await ensureAdminUser();
         console.log(`✅ Database ready. Demo account: ${DEMO.userName} / ${DEMO.pass}${seeded ? ' (sample tasks added)' : ''}`);
+        console.log(`🔑 Admin account: ${admin}`);
     } catch (err) {
         // Don't crash the server: /ping reports the database as down instead.
         console.error('❌ Database setup failed:', err.message);

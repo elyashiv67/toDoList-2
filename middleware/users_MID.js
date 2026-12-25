@@ -26,7 +26,7 @@ function valuesToEdit(req,res,next){
    if(keys.length === 0){
       return res.status(400).json({message:"there is no data"});
    }
-   req.user = obj;
+   req.changes = obj; // keep req.user = the logged-in admin
    next();
 }
 
